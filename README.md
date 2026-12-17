@@ -30,8 +30,8 @@ Demodatan är påhittad. Flödet blir "inaktuellt" efter 2 minuter – kör skri
 3. Starta: `flask --app fp.server run --debug`
 4. Utan lokala nycklar: kör **Actions → Täckningskontroll → Run workflow**. Resultatet syns i
    jobbets sammanfattning och de sparade `.pb`-flödena kan laddas ner som artefakt.
-   Realtidsnyckeln ligger som repo-secret `GTFS_RT_KEY`. Statisk GTFS hämtas från navets datarelease
-   ([bangzulu/navet](https://github.com/bangzulu/navet)) och behöver ingen nyckel.
+   Statisk GTFS och realtid kommer från [navet](https://github.com/bangzulu/navet) (datareleasen och navet-api),
+   så appen behöver inga Trafiklab-nycklar.
 5. Utveckla vidare mot sparade flöden: `USE_SAVED_FEEDS=true flask --app fp.server run --debug`
 
 ## Störningar

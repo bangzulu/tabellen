@@ -19,11 +19,11 @@ GTFS_RT_KEY = os.getenv("GTFS_RT_KEY", "")
 # (GTFS_STATIC_KEY krävs då).
 NAVET_URL = os.getenv("NAVET_URL", "https://github.com/bangzulu/navet/releases/latest/download")
 STATIC_URL = os.getenv("STATIC_URL", f"{NAVET_URL}/gtfs.zip")
-RT_URLS = {
-    "TripUpdates": f"https://opendata.samtrafiken.se/gtfs-rt/{OPERATOR}/TripUpdates.pb",
-    "VehiclePositions": f"https://opendata.samtrafiken.se/gtfs-rt/{OPERATOR}/VehiclePositions.pb",
-    "ServiceAlerts": f"https://opendata.samtrafiken.se/gtfs-rt/{OPERATOR}/ServiceAlerts.pb",
-}
+# Realtid via navet-api: navet håller Trafiklab-nyckeln och kvotvakten och delar flödena med alla prototyper.
+# Sätt RT_BASE till https://opendata.samtrafiken.se/gtfs-rt/sl (och GTFS_RT_KEY) för att hämta direkt från Trafiklab.
+RT_BASE = os.getenv("RT_BASE", "https://navet-api.fly.dev/v1/rt").rstrip("/")
+RT_DIRECT = "samtrafiken" in RT_BASE
+RT_URLS = {f: f"{RT_BASE}/{f}.pb" for f in ("TripUpdates", "VehiclePositions", "ServiceAlerts")}
 
 RT_CACHE_SECONDS = int(os.getenv("RT_CACHE_SECONDS", "30"))
 # Äldre data än RT_CACHE_SECONDS men yngre än så här visas direkt medan nytt hämtas i bakgrunden.

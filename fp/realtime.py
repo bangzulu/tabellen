@@ -106,17 +106,19 @@ class FeedCache:
         threading.Thread(target=run, daemon=True, name=f"refresh-{feed}").start()
 
     def _fetch(self, feed: str) -> gtfs_realtime_pb2.FeedMessage:
-        if not config.GTFS_RT_KEY:
-            raise RuntimeError("GTFS_RT_KEY saknas i .env")
-        if self.usage.count() >= config.RT_MONTHLY_BUDGET:
-            raise BudgetExceeded(f"Månadsbudgeten {config.RT_MONTHLY_BUDGET} anrop är nådd.")
+        if config.RT_DIRECT:
+            # Direkt mot Trafiklab: egen nyckel och egen månadsbudget
+            if not config.GTFS_RT_KEY:
+                raise RuntimeError("GTFS_RT_KEY saknas i .env")
+            if self.usage.count() >= config.RT_MONTHLY_BUDGET:
+                raise BudgetExceeded(f"Månadsbudgeten {config.RT_MONTHLY_BUDGET} anrop är nådd.")
         resp = requests.get(
             config.RT_URLS[feed],
-            params={"key": config.GTFS_RT_KEY},
+            params={"key": config.GTFS_RT_KEY} if config.RT_DIRECT else None,
             headers={"Accept-Encoding": "gzip"},
             timeout=20,
         )
-        self.usage.add()
+        self.usage.add()   # anrop från appen (mot navet kostar de ingen Trafiklab-kvot)
         resp.raise_for_status()
         msg = gtfs_realtime_pb2.FeedMessage()
         msg.ParseFromString(resp.content)
