@@ -50,6 +50,34 @@ for _h in logging.getLogger().handlers:
 log = logging.getLogger("fp")
 
 app = Flask(__name__, static_folder=str(config.ROOT / "static"), static_url_path="/static")
+
+# Stängs av efter IDLE_MIN minuter utan besök (på Fly). Fly startar maskinen igen vid nästa besök.
+IDLE_MIN = float(__import__("os").environ.get("IDLE_MIN", "0"))
+_senaste_anrop = [time.time()]
+
+
+@app.before_request
+def _aktivitet():
+    _senaste_anrop[0] = time.time()
+
+
+def _idle_vakt():
+    import os
+    import signal
+    while True:
+        time.sleep(60)
+        if time.time() - _senaste_anrop[0] > IDLE_MIN * 60:
+            log.info("Inga besök på %.0f min, stänger av (Fly startar igen vid nästa besök)", IDLE_MIN)
+            # Under gunicorn: be huvudprocessen avsluta (annars startar den bara en ny worker)
+            ppid = os.getppid()
+            if ppid > 1:
+                os.kill(ppid, signal.SIGTERM)
+            time.sleep(5)
+            os._exit(0)
+
+
+if IDLE_MIN:
+    threading.Thread(target=_idle_vakt, daemon=True, name="idle").start()
 feeds = FeedCache()
 _pool = ThreadPoolExecutor(max_workers=3)
 

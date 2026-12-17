@@ -1,7 +1,5 @@
-# En liten maskin i Stockholm som alltid är igång, så att sidan svarar direkt
-# (ca 2 USD/månad; Fly efterskänker fakturor under 5 USD).
-# Vill du hellre att den somnar när ingen tittar: sätt min_machines_running = 0.
-# Första besöket tar då några sekunder.
+# En liten maskin i Stockholm som startar vid första besöket (några sekunder) och stänger av sig själv
+# efter IDLE_MIN minuter utan besök.
 app = "tabellen"
 primary_region = "arn"
 
@@ -9,6 +7,7 @@ primary_region = "arn"
   DATA_DIR = "/data"
   RT_CACHE_SECONDS = "30"
   RT_MONTHLY_BUDGET = "28000"
+  IDLE_MIN = "60"
 
 # Volym så att tidtabellen (60 MB) inte laddas ner igen vid varje omstart.
 # Statiska nyckeln tillåter bara 65 nedladdningar per månad.
@@ -20,9 +19,10 @@ primary_region = "arn"
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  # Proxyn stänger inte av (appen gör det själv efter IDLE_MIN), men startar vid besök
+  auto_stop_machines = "off"
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 0
 
 [[vm]]
   size = "shared-cpu-1x"
@@ -30,3 +30,8 @@ primary_region = "arn"
 
 # Reserv när tidtabellen byts ut en gång per dygn (gammal och ny ligger i minnet samtidigt).
 swap_size_mb = 512
+
+# Avstängning efter inaktivitet avslutar med kod 0: starta inte om då
+[[restart]]
+  policy = "on-failure"
+  retries = 5
