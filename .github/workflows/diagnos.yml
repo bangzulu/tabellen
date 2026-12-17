@@ -1,4 +1,5 @@
 name: Diagnos
+# Läser live-status från tabellen.fly.dev och skriver den som annotations (nycklar döljs i appens loggar).
 on:
   workflow_dispatch:
   push:
