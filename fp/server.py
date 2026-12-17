@@ -29,6 +29,24 @@ from .realtime import BudgetExceeded, FeedCache
 from .static_gtfs import TZ, StaticData, load_static_cached, window_dates
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+class _DoljNycklar(logging.Filter):
+    """Trafiklab-nycklar står i URL:er (?key=…) och kan hamna i loggar via undantag. Loggarna läses
+    av diagnos-workflowen i det publika repot, så nyckeln ersätts med *** innan något skrivs."""
+    _re = __import__("re").compile(r"(key=)[^&\s'\"|]+")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.msg = self._re.sub(r"\1***", record.getMessage())
+        record.args = ()
+        if record.exc_info:
+            record.exc_text = self._re.sub(r"\1***", logging.Formatter().formatException(record.exc_info))
+            record.exc_info = None
+        return True
+
+
+for _h in logging.getLogger().handlers:
+    _h.addFilter(_DoljNycklar())
 log = logging.getLogger("fp")
 
 app = Flask(__name__, static_folder=str(config.ROOT / "static"), static_url_path="/static")

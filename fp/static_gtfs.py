@@ -147,41 +147,87 @@ def to_epoch(service_date: str, seconds: int | None) -> int | None:
 
 # --- Nedladdning ---------------------------------------------------------------
 
-def _downloaded_today(path: Path, now: datetime) -> bool:
-    if not path.exists():
+VERSION_PATH = config.DATA_DIR / f"{config.OPERATOR}.version"   # feed_version för zip-filen (t.ex. 2026-12-17)
+CHECKED_PATH = config.DATA_DIR / f"{config.OPERATOR}.checked"   # senaste kontrollen mot navet
+CHECK_EVERY = timedelta(minutes=30)
+
+
+def _local_version() -> str:
+    try:
+        return VERSION_PATH.read_text().strip()
+    except OSError:
+        return ""
+
+
+def _recently_checked(now: datetime) -> bool:
+    if not CHECKED_PATH.exists():
         return False
-    mtime = datetime.fromtimestamp(path.stat().st_mtime, TZ)
-    return mtime.date() == now.date()
+    return now - datetime.fromtimestamp(CHECKED_PATH.stat().st_mtime, TZ) < CHECK_EVERY
+
+
+def _remote_version() -> str | None:
+    """feed_version i navets meta.json, eller None om den inte går att läsa (då hämtas zip-filen)."""
+    if "samtrafiken" in config.STATIC_URL:
+        return None
+    try:
+        r = requests.get(f"{config.NAVET_URL}/meta.json", timeout=20)
+        r.raise_for_status()
+        return (r.json().get("gtfs") or {}).get("version")
+    except Exception:  # noqa: BLE001 – meta är bara en optimering
+        log.warning("Kunde inte läsa navets meta.json", exc_info=True)
+        return None
 
 
 def ensure_static_zip(force: bool = False) -> Path:
+    """Ser till att data/sl.zip finns och är aktuell. Kastar bara fel om ingen fil alls finns.
+
+    Navet publicerar dagens GTFS på natten (ibland sent, GitHub startar schemat när det hinner), så efter 05:00
+    jämförs feed_version med navets meta.json högst var 30:e minut tills dagens version finns."""
     now = datetime.now(TZ)
     if not force and ZIP_PATH.exists():
-        if _downloaded_today(ZIP_PATH, now):
+        if _local_version() >= now.strftime("%Y-%m-%d"):
             return ZIP_PATH
-        if now.time() < time(7, 0):
-            # Gårdagens fil räcker tills dagens data säkert är publicerad.
+        if now.time() < time(5, 0) or _recently_checked(now):
             return ZIP_PATH
-    if not config.GTFS_STATIC_KEY:
+    CHECKED_PATH.touch()
+
+    remote = _remote_version()
+    if remote and ZIP_PATH.exists() and remote == _local_version() and not force:
+        return ZIP_PATH
+
+    trafiklab = "samtrafiken" in config.STATIC_URL
+    if trafiklab and not config.GTFS_STATIC_KEY:
         if ZIP_PATH.exists():
             log.warning("GTFS_STATIC_KEY saknas, använder befintlig %s", ZIP_PATH)
             return ZIP_PATH
-        raise RuntimeError("GTFS_STATIC_KEY saknas i .env och ingen lokal sl.zip finns.")
+        raise RuntimeError("GTFS_STATIC_KEY saknas och ingen lokal sl.zip finns.")
 
-    log.info("Laddar ner statisk GTFS för %s ...", config.OPERATOR)
-    resp = requests.get(
-        config.STATIC_URL,
-        params={"key": config.GTFS_STATIC_KEY},
-        headers={"Accept-Encoding": "gzip"},
-        timeout=120,
-        stream=True,
-    )
-    resp.raise_for_status()
-    tmp = ZIP_PATH.with_suffix(".tmp")
-    with tmp.open("wb") as fh:
-        for chunk in resp.iter_content(1 << 20):
-            fh.write(chunk)
-    tmp.replace(ZIP_PATH)
+    log.info("Laddar ner statisk GTFS (%s) ...", config.STATIC_URL.split("?")[0])
+    try:
+        resp = requests.get(
+            config.STATIC_URL,
+            params={"key": config.GTFS_STATIC_KEY} if trafiklab else None,
+            headers={"Accept-Encoding": "gzip"},
+            timeout=180,
+            stream=True,
+        )
+        resp.raise_for_status()
+        tmp = ZIP_PATH.with_suffix(".tmp")
+        with tmp.open("wb") as fh:
+            for chunk in resp.iter_content(1 << 20):
+                fh.write(chunk)
+        with zipfile.ZipFile(tmp) as zf:   # trasig fil ska inte ersätta en hel
+            info = next(_reader(zf, "feed_info.txt"), {}) if "feed_info.txt" in zf.namelist() else {}
+        tmp.replace(ZIP_PATH)
+        VERSION_PATH.write_text((info.get("feed_version") or remote or now.strftime("%Y-%m-%d")) + "\n")
+        log.info("Statisk GTFS version %s", _local_version())
+    except Exception as e:  # noqa: BLE001
+        if not ZIP_PATH.exists():
+            raise
+        # Nyckeln syns inte i loggen: bara status och adress utan frågesträng
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        log.warning("Kunde inte hämta statisk GTFS (%s), använder befintlig %s (version %s)",
+                    status or type(e).__name__, ZIP_PATH, _local_version() or "okänd")
     return ZIP_PATH
 
 

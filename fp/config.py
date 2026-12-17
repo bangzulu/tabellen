@@ -14,7 +14,11 @@ OPERATOR = "sl"
 GTFS_STATIC_KEY = os.getenv("GTFS_STATIC_KEY", "")
 GTFS_RT_KEY = os.getenv("GTFS_RT_KEY", "")
 
-STATIC_URL = f"https://opendata.samtrafiken.se/gtfs/{OPERATOR}/{OPERATOR}.zip"
+# Statisk GTFS kommer från navets datarelease (bangzulu/navet): hämtas från Trafiklab en gång per natt för alla
+# prototyper, så ingen nyckel eller kvot behövs här. Sätt STATIC_URL till Trafiklab för att hämta direkt därifrån
+# (GTFS_STATIC_KEY krävs då).
+NAVET_URL = os.getenv("NAVET_URL", "https://github.com/bangzulu/navet/releases/latest/download")
+STATIC_URL = os.getenv("STATIC_URL", f"{NAVET_URL}/gtfs.zip")
 RT_URLS = {
     "TripUpdates": f"https://opendata.samtrafiken.se/gtfs-rt/{OPERATOR}/TripUpdates.pb",
     "VehiclePositions": f"https://opendata.samtrafiken.se/gtfs-rt/{OPERATOR}/VehiclePositions.pb",
