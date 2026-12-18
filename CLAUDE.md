@@ -6,5 +6,5 @@
 - Visar fordon i trafik enligt realtid jämfört med tidtabell, per flik och per linje. Markeras som för få när minst 2 färre och minst 15 % färre än planerat (`fp/overview.py`, `static/index.html`).
 - Data via navet där det går (`fp/config.py`: datareleasen och navet-api).
 - Hosting: Fly (`tabellen.fly.dev`). Hög tillgänglighet behövs inte, men lägsta möjliga kostnad.
-- Secrets: GTFS_STATIC_KEY, GTFS_RT_KEY (sätts som Fly-secrets i `deploy.yml`), FLY_API_TOKEN.
+- Secret: FLY_API_TOKEN. Inga Trafiklab-nycklar: data kommer från navet. (`GTFS_*_KEY` i `.env` behövs bara om man lokalt hämtar direkt från Trafiklab.)
 - Oskar gör hellre inställningar i webbgränssnitt än i terminalen.

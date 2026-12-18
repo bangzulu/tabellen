@@ -142,7 +142,7 @@ Bussdatan kommer ur samma flöden som tabellen, så den kostar inga extra API-an
 Engångsuppsättning, helt i webbläsaren:
 
 1. Fly: skapa en organisationstoken under **Tokens** och kopiera den.
-2. GitHub: lägg den som repo-secret `FLY_API_TOKEN` (bredvid `GTFS_STATIC_KEY` och `GTFS_RT_KEY`).
+2. GitHub: lägg den som repo-secret `FLY_API_TOKEN`. Trafiklab-nycklar behövs inte: data kommer från navet.
 3. GitHub: **Actions → Deploy till Fly → Run workflow**. Appen skapas, nycklarna förs över
    och sidan hamnar på `https://tabellen.fly.dev`. Är namnet upptaget, byt `app` i `fly.toml`.
 
