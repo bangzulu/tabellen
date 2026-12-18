@@ -274,7 +274,8 @@
   .lv-veh.small.late { color: var(--late); box-shadow: none; }
   .lv-veh.small.very-late { color: var(--very-late); box-shadow: none; }
   .lv-veh.small:hover { transform: scale(1.3); }
-  .lv-veh.small.selected { transform: scale(1.6); box-shadow: none; outline: 2px solid var(--select-edge); outline-offset: 0; }
+  .lv-veh.small.selected { transform: scale(2.2); box-shadow: none; outline: none; z-index: 4; }
+  .lv-veh.small.selected:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .lv-foot { margin: 0; padding: 8px 12px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .8rem; }
   .lv-empty { padding: 16px 12px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .lv-veh, .lv-veh.small { transition: none; } }
