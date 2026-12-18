@@ -15,10 +15,10 @@
 <style>
   /* SL-stil, mörkt läge (färgtoken enligt SL-stilguiden; sl.se har inget eget mörkt läge).
      Använd alltid token, aldrig hårdkodade färger. */
-  /* SL-stil. Ljust tema som sl.se, mörkt tema enligt SL-stilens mörka tokens. Följer systemet;
-     knappen i sidhuvudet tvingar (data-tema på <html>, sparas). Använd alltid token, aldrig hårdkodade färger. */
+  /* SL-stil. Ljust tema som sl.se, mörkt tema enligt SL-stilens mörka tokens. Följer webbläsaren/systemet;
+     utan önskemål blir det mörkt. Använd alltid token, aldrig hårdkodade färger. */
   :root {
-    color-scheme: light dark;
+    color-scheme: dark;
     --bg: light-dark(#ffffff, #12151a);           /* sida */
     --band: light-dark(#f1f2f3, #191d23);         /* sektion */
     --surface: light-dark(#ffffff, #20252c);      /* yta */
@@ -43,8 +43,7 @@
     --water: light-dark(#dce9f2, #12151a); --bus-ok: light-dark(#6b7580, #8f9aa6);
     --radius: 4px;
   }
-  :root[data-tema="ljust"] { color-scheme: light; }
-  :root[data-tema="morkt"] { color-scheme: dark; }
+  @media (prefers-color-scheme: light) { :root { color-scheme: light; } }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body {
@@ -58,11 +57,6 @@
   .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 16px 48px; }
 
   header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 16px; }
-  header .tools { margin-left: auto; display: flex; gap: 8px; align-self: center; }
-  header .tools button { font: inherit; font-size: .9rem; font-weight: 625; min-height: 44px; padding: 0 14px; border-radius: var(--radius);
-    border: 2px solid var(--link); background: transparent; color: var(--link); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
-  header .tools button:hover { background: var(--band); }
-  header .tools svg { width: 16px; height: 16px; fill: currentColor; }
   h1 { font-size: clamp(1.5rem, 1.3rem + .6vw, 1.75rem); font-weight: 625; font-stretch: 89%; margin: 0; }
   h2, h3 { font-stretch: 89%; }
   b, strong { font-weight: 625; font-stretch: 85%; }
@@ -414,10 +408,6 @@
   <header>
     <h1>Läget i kollektivtrafiken</h1>
     <div class="freshness" id="freshness" aria-live="polite">Hämtar…</div>
-    <div class="tools">
-      <button type="button" id="paus" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><span>Pausa uppdatering</span></button>
-      <button type="button" id="tema"><span>Mörkt tema</span></button>
-    </div>
   </header>
 
   <nav id="tabs" role="tablist" aria-label="Trafikslag"></nav>
@@ -441,7 +431,7 @@
     </div>
   </div>
   <footer>Data från Trafiklab (GTFS Regional, SL) och SL:s störningsinformation (SL Deviations). Avvikelse i minuter: + betyder sen.
-    Klicka på en avgång för att se den i linjevyn, eller på ett tåg i linjevyn för att hitta det i tabellen. Uppdateras var 15:e sekund; knappen överst pausar.</footer>
+    Klicka på en avgång för att se den i linjevyn, eller på ett tåg i linjevyn för att hitta det i tabellen.</footer>
 </div>
 
 <script src="/static/tree.js"></script>
@@ -1224,38 +1214,9 @@ async function load() {
   } finally {
     loading = false;
     renderFreshness();
-    if (!paused) timer = setTimeout(load, REFRESH_MS);
+    timer = setTimeout(load, REFRESH_MS);
   }
 }
-
-/* Paus: automatisk uppdatering kan stoppas (WCAG 2.2.2). Tema: följer systemet tills man väljer. */
-let paused = false;
-const PAUS_SVG = { pause: '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>', play: '<path d="M4 2l10 6-10 6z"/>' };
-$("paus").addEventListener("click", () => {
-  paused = !paused;
-  const b = $("paus");
-  b.setAttribute("aria-pressed", String(paused));
-  b.querySelector("svg").innerHTML = paused ? PAUS_SVG.play : PAUS_SVG.pause;
-  b.querySelector("span").textContent = paused ? "Uppdatera igen" : "Pausa uppdatering";
-  clearTimeout(timer);
-  if (!paused) load();
-});
-const TEMA_KEY = "tabellen-tema";
-function visaTema() {
-  const valt = document.documentElement.dataset.tema;
-  const morkt = valt ? valt === "morkt" : matchMedia("(prefers-color-scheme: dark)").matches;
-  $("tema").querySelector("span").textContent = morkt ? "Ljust tema" : "Mörkt tema";
-}
-$("tema").addEventListener("click", () => {
-  const morkt = $("tema").querySelector("span").textContent === "Mörkt tema";
-  document.documentElement.dataset.tema = morkt ? "morkt" : "ljust";
-  store(TEMA_KEY, document.documentElement.dataset.tema);
-  visaTema();
-});
-{ const t = recall(TEMA_KEY); if (t === "ljust" || t === "morkt") document.documentElement.dataset.tema = t; }
-visaTema();
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", visaTema);
-
 function select(code, focus = false) {
   if (!TAB_NAMES[code]) code = "OVR";   // landningssidan är standard
   if (code !== current) selected = null;
@@ -1276,13 +1237,13 @@ $("tabs").addEventListener("keydown", (e) => {
 for (const id of ["onlyDeviations", "sortByDelay"]) $(id).addEventListener("change", render);
 $("showLv").addEventListener("change", (e) => setLv(e.target.checked));
 setInterval(renderFreshness, 5000);
-setInterval(() => { if (!paused) tickPositions(); }, 3000);
+setInterval(tickPositions, 3000);
 window.addEventListener("hashchange", () => {
   const code = location.hash.slice(1);
   if (code !== current && TAB_NAMES[code]) select(code);
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && !paused && last && Date.now() / 1000 - last.generated_at > REFRESH_MS / 1000) load();
+  if (document.visibilityState === "visible" && last && Date.now() / 1000 - last.generated_at > REFRESH_MS / 1000) load();
 });
 
 // Breda skärmar: linjevyn är på som standard. Smala: tabellen visas först. Valen sparas.
