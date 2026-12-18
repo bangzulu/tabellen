@@ -1,0 +1,10 @@
+# tabellen – "Läget i kollektivtrafiken"
+
+- Egen version av SL:s sida "Senast avlästa fordonspositioner" (kitt.sl.se/fordonspositioner), byggd på öppna data från Trafiklab.
+- Sidans namn: "Läget i kollektivtrafiken", utan underrubrik.
+- Målgrupp bland annat trafikreportrar (t.ex. Sveriges Radio). Har en flik med bussöversikt för dem.
+- Visar fordon i trafik enligt realtid jämfört med tidtabell, per flik och per linje. Markeras som för få när minst 2 färre och minst 15 % färre än planerat (`fp/overview.py`, `static/index.html`).
+- Data via navet där det går (`fp/config.py`: datareleasen och navet-api).
+- Hosting: Fly (`tabellen.fly.dev`). Hög tillgänglighet behövs inte, men lägsta möjliga kostnad.
+- Secrets: GTFS_STATIC_KEY, GTFS_RT_KEY (sätts som Fly-secrets i `deploy.yml`), FLY_API_TOKEN.
+- Oskar gör hellre inställningar i webbgränssnitt än i terminalen.
