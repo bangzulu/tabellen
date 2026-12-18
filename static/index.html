@@ -15,29 +15,36 @@
 <style>
   /* SL-stil, mörkt läge (färgtoken enligt SL-stilguiden; sl.se har inget eget mörkt läge).
      Använd alltid token, aldrig hårdkodade färger. */
+  /* SL-stil. Ljust tema som sl.se, mörkt tema enligt SL-stilens mörka tokens. Följer systemet;
+     knappen i sidhuvudet tvingar (data-tema på <html>, sparas). Använd alltid token, aldrig hårdkodade färger. */
   :root {
-    --bg: #12151a;              /* sida */
-    --band: #191d23;            /* sektion */
-    --surface: #20252c;         /* yta/kort */
-    --ink: #f1f2f3;
-    --muted: #b1b7be;
-    --rule: #363c45;
-    --link: #92cff3;
-    --cta: #29a3e0; --cta-ink: #12151a;
-    --nav: #0d405e;             /* sidhuvud/flikar */
+    color-scheme: light dark;
+    --bg: light-dark(#ffffff, #12151a);           /* sida */
+    --band: light-dark(#f1f2f3, #191d23);         /* sektion */
+    --surface: light-dark(#ffffff, #20252c);      /* yta */
+    --ink: light-dark(#12151a, #f1f2f3);
+    --muted: light-dark(#4c5157, #b1b7be);
+    --rule: light-dark(#d4d6d9, #363c45);
+    --link: light-dark(#006699, #92cff3);
+    --cta: light-dark(#007bb5, #29a3e0); --cta-ink: light-dark(#ffffff, #12151a);
+    --cta-warn: light-dark(#ffffff, #5a3b00);     /* "färre än planerat" på vald knapp */
+    --nav: light-dark(#007bb5, #0d405e);          /* sidhuvud/flikar */
     --nav-ink: #ffffff;
-    --topbar: #0b0d10;          /* toppfält/sidfot */
-    --late: #f2b544; --late-bg: #3a2c10;
-    --very-late: #ff8a80; --very-late-bg: #43201d;
-    --ok: #8fd19e;
-    --focus: #92cff3;
-    --select-bg: #0d405e; --select-edge: #92cff3;
-    --dot: #f1f2f3;
+    --nav-badge: light-dark(#ffffff, #ffc266);
+    --topbar: light-dark(#12151a, #0b0d10);       /* toppfält/sidfot */
+    --late: light-dark(#8a5300, #f2b544); --late-bg: light-dark(#fff4e0, #3a2c10);
+    --very-late: light-dark(#b3261e, #ff8a80); --very-late-bg: light-dark(#fdecea, #43201d);
+    --ok: light-dark(#0f7a3a, #8fd19e);
+    --focus: light-dark(#006699, #92cff3);
+    --select-bg: light-dark(#e3edf3, #0d405e); --select-edge: light-dark(#006699, #92cff3);
+    --dot: light-dark(#ffffff, #f1f2f3);
     --line: #29a3e0;            /* sätts per flik från JS */
-    --land: #191d23; --land-edge: #3a414b; --water: #12151a; --bus-ok: #8f9aa6;
+    --land: light-dark(#f1f2f3, #191d23); --land-edge: light-dark(#b9bec4, #3a414b);
+    --water: light-dark(#dce9f2, #12151a); --bus-ok: light-dark(#6b7580, #8f9aa6);
     --radius: 4px;
-    color-scheme: dark;
   }
+  :root[data-tema="ljust"] { color-scheme: light; }
+  :root[data-tema="morkt"] { color-scheme: dark; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body {
@@ -51,6 +58,11 @@
   .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 16px 48px; }
 
   header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 16px; }
+  header .tools { margin-left: auto; display: flex; gap: 8px; align-self: center; }
+  header .tools button { font: inherit; font-size: .9rem; font-weight: 625; min-height: 44px; padding: 0 14px; border-radius: var(--radius);
+    border: 2px solid var(--link); background: transparent; color: var(--link); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  header .tools button:hover { background: var(--band); }
+  header .tools svg { width: 16px; height: 16px; fill: currentColor; }
   h1 { font-size: clamp(1.5rem, 1.3rem + .6vw, 1.75rem); font-weight: 625; font-stretch: 89%; margin: 0; }
   h2, h3 { font-stretch: 89%; }
   b, strong { font-weight: 625; font-stretch: 85%; }
@@ -62,12 +74,12 @@
      (13-tums laptop); smalare än så bryts den på två rader, på mobil scrollar den i sidled. */
   nav { display: flex; flex-wrap: wrap; gap: 2px; background: var(--nav); border-radius: var(--radius) var(--radius) 0 0; padding: 4px; min-height: 48px; }
   nav button {
-    flex: 0 0 auto; border: 0; background: transparent; color: var(--nav-ink); opacity: .8;
+    flex: 0 0 auto; border: 0; background: transparent; color: var(--nav-ink);
     font: inherit; font-weight: 550; font-size: clamp(.85rem, .5rem + .45vw, 1rem);
     padding: 10px clamp(8px, .8vw, 14px); border-radius: 4px; cursor: pointer; white-space: nowrap;
     display: inline-flex; align-items: center; gap: clamp(5px, .4vw, 7px);
   }
-  nav button:hover { opacity: 1; }
+  nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
   nav button[aria-selected="true"] { background: var(--surface); color: var(--ink); opacity: 1; }
   nav button[aria-selected="true"] .badge { color: var(--late); }
   nav .tick { flex: none; width: 4px; height: 1.15em; border-radius: 2px; background: var(--c); }
@@ -100,12 +112,13 @@
   .sum-lines button[aria-pressed="true"] { background: var(--cta); color: var(--cta-ink); }
   .sum-lines strong { font-weight: 625; }
   .sum-lines .plan { opacity: .7; }
+  .sum-lines button[aria-pressed="true"] .plan { opacity: 1; }
   .sum-lines .short .plan { color: var(--late); font-weight: 625; opacity: 1; }
-  .sum-lines button[aria-pressed="true"].short .plan { color: #5a3b00; }
+  .sum-lines button[aria-pressed="true"].short .plan { color: var(--cta-warn); }
   @media (max-width: 720px) { nav { flex-wrap: nowrap; overflow-x: auto; } }
   nav .badge {
     display: inline-flex; align-items: center; gap: 4px; font-size: .78em; font-weight: 625;
-    color: #ffc266; font-variant-numeric: tabular-nums; letter-spacing: .01em;
+    color: var(--nav-badge); font-variant-numeric: tabular-nums; letter-spacing: .01em;
   }
   nav .badge::before { content: ""; width: .5em; height: .5em; background: currentColor; }
 
@@ -126,7 +139,7 @@
   .calm { color: var(--muted); margin: 0 0 4px; }
   .alert-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
   .alert-list { gap: 0; }
-  .alert { border-left: 3px solid var(--late); border-bottom: 1px solid var(--rule); }
+  .alert { border-bottom: 1px solid var(--rule); }
   .alert:last-child { border-bottom: 0; }
   .alert summary { cursor: pointer; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; list-style: none; }
   .alert summary::-webkit-details-marker { display: none; }
@@ -274,19 +287,16 @@
   .viewswitch { display: none; }
   /* ---------- Översikt ---------- */
   .ov { background: var(--surface); border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 12px; }
-  .ov-brief { max-width: none; }
   .ov-sections { columns: 3 320px; column-gap: 20px; }
-  .ov-group h2 { font-size: .95rem; font-weight: 625; margin: 6px 0 8px; color: var(--muted); }
+  .ov-group h2 { font-size: 1.05rem; font-weight: 625; margin: 8px 0 8px; color: var(--ink); }
   .ov-group { min-width: 0; break-inside: avoid; margin-bottom: 12px; }
-  .ov-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ov-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); }
   .ov-card {
     display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; font: inherit; color: var(--ink);
-    background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--rule); border-radius: 0 6px 6px 0;
-    padding: 10px 12px; cursor: pointer; min-width: 0; overflow: hidden;
+    background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+    padding: 12px 4px; cursor: pointer; min-width: 0; overflow: hidden;
   }
   .ov-card:hover { background: var(--band); }
-  .ov-card.minor { border-left-color: var(--late); }
-  .ov-card.major { border-left-color: var(--very-late); }
   .ov-top { display: flex; align-items: center; gap: 8px; }
   .ov-top strong { font-size: 1.05rem; font-weight: 625; flex: 1; }
   .ov-top .tick { flex: none; width: 4px; height: 1.1em; border-radius: 2px; background: var(--c); }
@@ -304,7 +314,9 @@
   .bv { background: var(--surface); border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 12px; }
   .bv-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; margin-bottom: 12px; }
   .bv-updated { color: var(--muted); font-size: .85rem; }
-  .bv-brief { border-left: 4px solid var(--nav); background: var(--band); border-radius: 0 4px 4px 0; padding: 10px 14px; margin-bottom: 14px; max-width: 95ch; }
+  .bv-brief { background: var(--band); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; max-width: 95ch; }
+  .ov-brief { background: transparent; padding: 4px 4px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--rule); border-radius: 0; max-width: 80ch; }
+  .ov-brief h2 { font-size: 1.15rem; }
   .bv-brief-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
   .bv-brief h2, .bv-hotspots h2 { font-size: 1rem; font-weight: 625; margin: 0; }
   .bv-brief p { margin: 0 0 4px; }
@@ -364,7 +376,7 @@
   .bv-calm { color: var(--muted); }
   .bv-hotspots { margin-top: 16px; }
   .bv-hotspots ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-  .bv-hotspots li { border: 1px solid var(--rule); border-left: 4px solid var(--very-late); border-radius: 0 4px 4px 0; padding: 8px 10px; cursor: pointer; }
+  .bv-hotspots li { border: 1px solid var(--rule); border-radius: var(--radius); padding: 8px 10px; cursor: pointer; }
   .bv-hotspots li:hover { background: var(--band); }
   .muted { color: var(--muted); }
   @media (max-width: 1080px) {
@@ -401,6 +413,10 @@
   <header>
     <h1>Läget i kollektivtrafiken</h1>
     <div class="freshness" id="freshness" aria-live="polite">Hämtar…</div>
+    <div class="tools">
+      <button type="button" id="paus" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><span>Pausa uppdatering</span></button>
+      <button type="button" id="tema"><span>Mörkt tema</span></button>
+    </div>
   </header>
 
   <nav id="tabs" role="tablist" aria-label="Trafikslag"></nav>
@@ -424,7 +440,7 @@
     </div>
   </div>
   <footer>Data från Trafiklab (GTFS Regional, SL) och SL:s störningsinformation (SL Deviations). Avvikelse i minuter: + betyder sen.
-    Klicka på en avgång för att se den i linjevyn, eller på ett tåg i linjevyn för att hitta det i tabellen.</footer>
+    Klicka på en avgång för att se den i linjevyn, eller på ett tåg i linjevyn för att hitta det i tabellen. Uppdateras var 15:e sekund; knappen överst pausar.</footer>
 </div>
 
 <script src="/static/tree.js"></script>
@@ -1090,8 +1106,7 @@ function sparkline(values, { w = 64, h = 18, max = 0.6, ref = 0.25, title = "" }
 }
 
 function ovCard(code, statusText, status, ...body) {
-  const card = el("button", { type: "button", class: "ov-card " + status, style: `--c:${TAB_COLOR[code]}`,
-                              "aria-label": `${TAB_NAMES[code]}: ${statusText}. Öppna ${TAB_NAMES[code]}.` },
+  const card = el("button", { type: "button", class: "ov-card " + status, style: `--c:${TAB_COLOR[code]}` },
     el("span", { class: "ov-top" }, el("span", { class: "tick", "aria-hidden": "true" }), el("strong", { text: TAB_NAMES[code] }),
       el("span", { class: "mark " + status, text: statusText })),
     ...body);
@@ -1208,9 +1223,37 @@ async function load() {
   } finally {
     loading = false;
     renderFreshness();
-    timer = setTimeout(load, REFRESH_MS);
+    if (!paused) timer = setTimeout(load, REFRESH_MS);
   }
 }
+
+/* Paus: automatisk uppdatering kan stoppas (WCAG 2.2.2). Tema: följer systemet tills man väljer. */
+let paused = false;
+const PAUS_SVG = { pause: '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>', play: '<path d="M4 2l10 6-10 6z"/>' };
+$("paus").addEventListener("click", () => {
+  paused = !paused;
+  const b = $("paus");
+  b.setAttribute("aria-pressed", String(paused));
+  b.querySelector("svg").innerHTML = paused ? PAUS_SVG.play : PAUS_SVG.pause;
+  b.querySelector("span").textContent = paused ? "Uppdatera igen" : "Pausa uppdatering";
+  clearTimeout(timer);
+  if (!paused) load();
+});
+const TEMA_KEY = "tabellen-tema";
+function visaTema() {
+  const valt = document.documentElement.dataset.tema;
+  const morkt = valt ? valt === "morkt" : matchMedia("(prefers-color-scheme: dark)").matches;
+  $("tema").querySelector("span").textContent = morkt ? "Ljust tema" : "Mörkt tema";
+}
+$("tema").addEventListener("click", () => {
+  const morkt = $("tema").querySelector("span").textContent === "Mörkt tema";
+  document.documentElement.dataset.tema = morkt ? "morkt" : "ljust";
+  store(TEMA_KEY, document.documentElement.dataset.tema);
+  visaTema();
+});
+{ const t = recall(TEMA_KEY); if (t === "ljust" || t === "morkt") document.documentElement.dataset.tema = t; }
+visaTema();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", visaTema);
 
 function select(code, focus = false) {
   if (!TAB_NAMES[code]) code = "OVR";   // landningssidan är standard
@@ -1232,13 +1275,13 @@ $("tabs").addEventListener("keydown", (e) => {
 for (const id of ["onlyDeviations", "sortByDelay"]) $(id).addEventListener("change", render);
 $("showLv").addEventListener("change", (e) => setLv(e.target.checked));
 setInterval(renderFreshness, 5000);
-setInterval(tickPositions, 3000);
+setInterval(() => { if (!paused) tickPositions(); }, 3000);
 window.addEventListener("hashchange", () => {
   const code = location.hash.slice(1);
   if (code !== current && TAB_NAMES[code]) select(code);
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && last && Date.now() / 1000 - last.generated_at > REFRESH_MS / 1000) load();
+  if (document.visibilityState === "visible" && !paused && last && Date.now() / 1000 - last.generated_at > REFRESH_MS / 1000) load();
 });
 
 // Breda skärmar: linjevyn är på som standard. Smala: tabellen visas först. Valen sparas.
