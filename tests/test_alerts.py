@@ -1,5 +1,4 @@
 """Tester för störningslogiken med syntetiska ServiceAlerts."""
-from google.transit import gtfs_realtime_pb2 as rt
 
 from fp.alerts import build_alerts
 from fp.board import build_rows

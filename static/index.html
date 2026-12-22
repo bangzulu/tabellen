@@ -727,11 +727,6 @@ function lvSelection(tab) {
   return v === ALL || tab.lines.some((l) => l.line === v) ? v : ALL;
 }
 
-function currentPattern(tab) {
-  const v = lvSelection(tab);
-  return v && v !== ALL ? tab.lines.find((l) => l.line === v) : null;
-}
-
 const treeCache = new Map();
 function treeFor(tab) {
   const key = current + ":" + tab.lines.map((l) => l.line + "/" + l.stations.join(",")).join(";");
@@ -774,12 +769,6 @@ function centerSelectedMarker(behavior) {
 }
 
 let lvGeom = null;   // hur tåg placeras i den vy som visas (för tickPositions)
-
-function lineCounts(tab) {
-  const counts = new Map();
-  for (const r of tabRows(tab)) if (r.status !== "cancelled") { const b = baseLineOf(tab, r.line); counts.set(b, (counts.get(b) || 0) + 1); }
-  return counts;
-}
 
 function renderLv() {
   const box = $("lv");

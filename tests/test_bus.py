@@ -1,5 +1,4 @@
 """Bussöversikten: status per område och sammanställning från syntetiska flöden."""
-from google.transit import gtfs_realtime_pb2 as rt
 
 from fp.bus import build_bus_overview, status_of
 from fp.static_gtfs import to_epoch

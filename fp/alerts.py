@@ -115,6 +115,7 @@ def _text(ts) -> str:
 
 
 def _norm(s: str) -> str:
+    """Gemener utan skiljetecken, för ordjämförelser."""
     return re.sub(r"\W+", " ", s.lower()).strip()
 
 
@@ -154,7 +155,8 @@ SINGLE_DEP_RE = re.compile(r"\bfrån\s+(?P<orig>[^.,]+?)\s+kl\.?\s*(?P<h>\d{1,2}
 SINGLE_DEP_KEEP_S = 3600   # visa avgångar utan turlarm i högst en timme efter avgång
 
 
-def _norm(text: str) -> str:
+def _norm_text(text: str) -> str:
+    """För att jämföra hela meddelandetexter (punkter och radbrytningar räknas inte)."""
     return re.sub(r"[\s.]+", " ", text.lower()).strip()
 
 
@@ -351,7 +353,7 @@ def build_alerts(static: StaticData, feed, now: int, deviations: list | None = N
                 text = f["details"] or f["header"]
                 for tab, lines in tabs_lines.items():
                     known = trips_by_tab.get(tab, [])
-                    if any(_norm(text) in _norm(t.text) or _norm(t.text) in _norm(text)
+                    if any(_norm_text(text) in _norm_text(t.text) or _norm_text(t.text) in _norm_text(text)
                            or (departs and t.departs == departs and base_line(t.line) == base_line(lines[0]))
                            for t in known):
                         continue  # samma avgång finns redan som turlarm

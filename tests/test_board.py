@@ -1,5 +1,4 @@
 """Tester med syntetisk GTFS + GTFS-RT, så logiken kan utvecklas utan API-nyckel."""
-import io
 import zipfile
 
 import pytest
