@@ -1,0 +1,47 @@
+name: Mac-appen Läget
+# Bygger menyradsappen (mac/) på en Mac i GitHub och lägger zip-filen under Releases → "Läget för Mac".
+on:
+  push:
+    branches: [main]
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mac-app
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mac
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mac
+      - name: Tester
+        run: cargo test
+      - name: Bygg
+        run: cargo build --release
+      - name: Paketera Läget.app
+        run: bash bundle/bundle.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Laget-mac
+          path: mac/build/Laget-mac.zip
+          retention-days: 14
+      - name: Publicera under Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=mac-senaste
+          NOTES="Senaste bygget av menyradsappen Läget (commit ${GITHUB_SHA::7}). Ladda ner Laget-mac.zip, packa upp och flytta Läget till Program. Första gången: öppna appen, gå till Systeminställningar → Integritet och säkerhet och klicka på Öppna ändå."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" --title "Läget för Mac" --notes "$NOTES" --prerelease --target "$GITHUB_SHA"
+          fi
+          gh release upload "$TAG" build/Laget-mac.zip --clobber

@@ -70,7 +70,7 @@ def build_overview(rows, alerts: dict, planned_tab: dict, bus: dict | None, now:
             "code": code, "name": t["name"], "status": st,
             "count": len(running), "planned": planned,
             "late3": late3, "late5": late5, "max": max_delay, "cancelled": cancelled,
-            "alerts": [{"title": a.title, "lines": a.lines, "since": a.since, "until": a.until} for a in acute[:3]],
+            "alerts": [{"id": a.id, "title": a.title, "lines": a.lines, "since": a.since, "until": a.until} for a in acute[:3]],
             "alert_count": len(acute),
             "planned_changes": [{"title": a.title, "lines": a.lines} for a in planned_changes[:3]],
             "planned_count": len(planned_changes),

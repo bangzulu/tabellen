@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>se.bangzulu.laget</string>
+  <key>CFBundleName</key><string>Läget</string>
+  <key>CFBundleDisplayName</key><string>Läget</string>
+  <key>CFBundleExecutable</key><string>laget</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleShortVersionString</key><string>VERSION</string>
+  <key>CFBundleVersion</key><string>BUILD</string>
+  <key>CFBundleDevelopmentRegion</key><string>sv</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <!-- Bara i menyraden, ingen ikon i Dock -->
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

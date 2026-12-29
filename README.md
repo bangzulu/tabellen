@@ -222,3 +222,9 @@ fliken, även säsongslinjer som inte står i `config.TABS`. Störningar från S
 trafikslag SHIP/FERRY går hit. Skärgårdens linjer går inte att rita som ett linjeträd, så läget
 "Alla" visar en lista över linjerna; linjekartan visas när man väljer en linje.
 
+## Mac-appen Läget
+
+Menyradsapp i `mac/` (Rust, GPUI) som visar läget och skickar notiser vid nya störningar.
+Den läser `GET /api/status`: tidsstämplar och `overview` från `/api/board`, utan tabellerna.
+Se `mac/README.md`.
+

@@ -8,3 +8,5 @@
 - Hosting: Fly (`tabellen.fly.dev`). Hög tillgänglighet behövs inte, men lägsta möjliga kostnad.
 - Secret: FLY_API_TOKEN. Inga Trafiklab-nycklar: data kommer från navet. (`GTFS_*_KEY` i `.env` behövs bara om man lokalt hämtar direkt från Trafiklab.)
 - Oskar gör hellre inställningar i webbgränssnitt än i terminalen.
+- Mac-app "Läget" i `mac/` (Rust + GPUI, menyraden): komplement, inte ersättning. Läser `/api/status`. Byggs av `.github/workflows/mac.yml` och läggs under Releases ("mac-senaste"). Ad hoc-signerad, inget Apple-utvecklarkonto.
+

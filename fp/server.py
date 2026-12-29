@@ -87,7 +87,7 @@ _static_lock = threading.Lock()
 _static_ready = threading.Event()
 _reloading = False
 
-_board_cache: tuple[tuple, bytes, bytes] | None = None  # (nyckel, json, gzip)
+_board_cache: tuple[tuple, dict, bytes, bytes] | None = None  # (nyckel, data, json, gzip)
 _patterns: tuple[int, dict] | None = None  # (id(static), linjemönster)
 _bus_cache: tuple[tuple, dict, bytes, bytes] | None = None  # (nyckel, data, json, gzip)
 _bus_lock = threading.Lock()
@@ -237,27 +237,22 @@ def tabs():
     return resp
 
 
-@app.get("/api/board")
-def board():
+def _board() -> tuple[dict, bytes, bytes]:
+    """Hela tavlan, byggd en gång per nytt flöde och delad av /api/board och /api/status."""
     global _board_cache
-    try:
-        static = get_static()
-        tu, vp, sa = _fetch_feeds()
-        devs, devs_at = load_saved() if config.USE_SAVED_FEEDS else deviations.get()
-    except BudgetExceeded as exc:
-        return jsonify(error=str(exc), code="budget"), 503
-    except Exception as exc:  # nätverk, nyckel, ogiltig fil
-        log.exception("Kunde inte hämta data")
-        return jsonify(error=f"Kunde inte hämta data: {exc}", code="upstream"), 502
-
+    static = get_static()
+    tu, vp, sa = _fetch_feeds()
+    devs, devs_at = load_saved() if config.USE_SAVED_FEEDS else deviations.get()
     key = (id(static), id(tu), id(vp), id(sa), id(devs), config.USE_SAVED_FEEDS and int(time.time() // 15))
     with _board_lock:
         if _board_cache is None or _board_cache[0] != key:
-            raw = json.dumps(_build_payload(static, tu, vp, sa, devs, devs_at), ensure_ascii=False,
-                             separators=(",", ":")).encode()
-            _board_cache = (key, raw, gzip.compress(raw, 6))
-        _, raw, gz = _board_cache
+            data = _build_payload(static, tu, vp, sa, devs, devs_at)
+            raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+            _board_cache = (key, data, raw, gzip.compress(raw, 6))
+        return _board_cache[1], _board_cache[2], _board_cache[3]
 
+
+def _json_response(raw: bytes, gz: bytes) -> Response:
     if "gzip" in request.headers.get("Accept-Encoding", ""):
         resp = Response(gz, mimetype="application/json")
         resp.headers["Content-Encoding"] = "gzip"
@@ -266,6 +261,35 @@ def board():
     resp.headers["Vary"] = "Accept-Encoding"
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+def _upstream_error(exc: Exception):
+    if isinstance(exc, BudgetExceeded):
+        return jsonify(error=str(exc), code="budget"), 503
+    log.exception("Kunde inte hämta data")
+    return jsonify(error=f"Kunde inte hämta data: {exc}", code="upstream"), 502
+
+
+@app.get("/api/board")
+def board():
+    try:
+        _, raw, gz = _board()
+    except Exception as exc:  # nätverk, kvot, ogiltig fil
+        return _upstream_error(exc)
+    return _json_response(raw, gz)
+
+
+@app.get("/api/status")
+def status():
+    """Liten sammanfattning för Mac-appen Läget: läget per trafikslag, akuta störningar och buss."""
+    try:
+        data, _, _ = _board()
+    except Exception as exc:
+        return _upstream_error(exc)
+    body = {k: data[k] for k in ("generated_at", "feed_timestamp", "alerts_timestamp", "max_age_seconds")}
+    body["overview"] = data["overview"]
+    raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+    return _json_response(raw, gzip.compress(raw, 6))
 
 
 @app.get("/api/bus")

@@ -1,0 +1,15 @@
+{"generated_at": 1798536000, "overview": {
+ "groups": [{"name":"Tunnelbana","codes":["TB1","TB2","TB3"]},{"name":"Pendeltåg","codes":["PT"]},{"name":"Lokalbanor och spårväg","codes":["RB","SB","LB","TVB","SpvC"]},{"name":"Båt","codes":["BAT"]}],
+ "modes": [
+  {"code":"PT","name":"Pendeltåg","status":"minor","count":37,"planned":36,"late5":2,"cancelled":1,"alerts":[{"id":"1","title":"Försenade tåg mellan Södertälje centrum och Tumba","lines":["41","43"]}],"alert_count":1},
+  {"code":"RB","name":"Roslagsbanan","status":"normal","count":20,"planned":19,"alerts":[],"alert_count":0},
+  {"code":"TVB","name":"Tvärbanan","status":"normal","count":18,"planned":18,"alerts":[],"alert_count":0},
+  {"code":"SB","name":"Saltsjöbanan","status":"normal","count":4,"planned":4,"alerts":[],"alert_count":0},
+  {"code":"LB","name":"Lidingöbanan","status":"normal","count":6,"planned":6,"alerts":[],"alert_count":0},
+  {"code":"SpvC","name":"Linje 7","status":"normal","count":4,"planned":4,"alerts":[],"alert_count":0},
+  {"code":"TB1","name":"Gröna linjen","status":"normal","count":42,"planned":41,"alerts":[],"alert_count":0},
+  {"code":"TB2","name":"Röda linjen","status":"major","count":22,"planned":28,"late5":9,"cancelled":4,"alerts":[{"id":"200","title":"Inställd delsträcka mellan Liljeholmen och Fruängen","lines":["13"]},{"id":"201","title":"Signalfel vid Slussen","lines":["13","14"]}],"alert_count":2},
+  {"code":"TB3","name":"Blå linjen","status":"normal","count":13,"planned":12,"alerts":[],"alert_count":0},
+  {"code":"BAT","name":"Båt","status":"normal","count":27,"planned":28,"alerts":[],"alert_count":0}],
+ "bus": {"status":"minor","count":1450,"share5":0.11,"areas":[{"name":"Huddinge","status":"minor"},{"name":"Värmdö","status":"minor"}]},
+ "brief": []}}
